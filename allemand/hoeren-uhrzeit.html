@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hören : l'heure</title>
+<style>
+:root{--bg:#f6f4ee;--paper:#fff;--ink:#22242c;--muted:#6a6c76;--line:#e2ded2;--gold:#f2b705;--ok:#2f9e62;--ko:#d0453b;--soft:#efeadb;--font:ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1b20;--paper:#25272e;--ink:#f0eee6;--muted:#a3a5ae;--line:#3a3c45;--soft:#30323a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;padding:0 16px 48px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:1.8rem;margin:24px 0 4px}
+h2{font-size:1.25rem;margin:0 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.rule{background:var(--soft);border-radius:14px;padding:12px 14px;margin:10px 0}
+.rule table{border-collapse:collapse;width:100%}
+.rule td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.rule tr:last-child td{border-bottom:0}
+.rule b{white-space:nowrap}
+.warn{color:var(--ko);font-weight:700}
+.menu a{display:flex;gap:14px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;color:inherit;text-decoration:none}
+.menu a:hover{border-color:var(--gold)}
+.menu span{font-size:2rem}
+.menu small{display:block;color:var(--muted)}
+.menu .st{margin-left:auto;font-size:1.1rem;white-space:nowrap}
+button{font:inherit;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.big{background:var(--gold);color:#22242c;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.choices button{background:var(--paper);border:2px solid var(--line);font-size:1.3rem;font-weight:700;padding:16px 8px}
+.choices button.ok{border-color:var(--ok);background:rgba(47,158,98,.14)}
+.choices button.ko{border-color:var(--ko);background:rgba(208,69,59,.12)}
+.choices button:disabled{cursor:default}
+input[type=text]{font:inherit;font-size:1.3rem;padding:12px 14px;border:2px solid var(--line);border-radius:14px;width:12ch;background:var(--paper);color:var(--ink)}
+.bar{height:10px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.fb{margin-top:12px;padding:12px;border-radius:12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(47,158,98,.14)}
+.fb.ko{background:rgba(208,69,59,.12)}
+.tr{margin-top:6px;color:var(--muted);font-size:1rem}
+.part{font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stars{font-size:2.2rem;letter-spacing:6px}
+.hidden{display:none}
+ul.rev{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body><div class="wrap">
+<h1>🕒 Hören : l'heure en allemand</h1>
+<p class="muted">J'écoute la phrase et je trouve l'heure. Je mets le son 🔊.</p>
+
+<div id="home">
+  <div class="card">
+    <h2>📌 À retenir</h2>
+    <div class="rule"><table>
+      <tr><td><b>um acht Uhr</b></td><td>à 8 h</td></tr>
+      <tr><td><b>um ein Uhr</b></td><td>à 1 h <span class="muted">(on dit « ein Uhr », pas « eins Uhr »)</span></td></tr>
+      <tr><td><b>halb vier</b></td><td><span class="warn">3 h 30</span> ⚠️ « la moitié <i>vers</i> 4 h » : on pense à l'heure <b>suivante</b>, mais c'est <b>avant</b> !</td></tr>
+      <tr><td><b>Viertel nach drei</b></td><td>3 h 15 <span class="muted">(un quart <b>après</b> 3 h)</span></td></tr>
+      <tr><td><b>Viertel vor vier</b></td><td>3 h 45 <span class="muted">(un quart <b>avant</b> 4 h)</span></td></tr>
+    </table></div>
+    <p class="muted">Les nombres : eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, zehn, elf, zwölf.</p>
+  </div>
+  <div class="menu">
+    <a href="#dienstag"><span>1️⃣</span><div><b>Dienstag · Uhr et halb</b><small>15 minutes · écouter, cocher, écrire</small></div><b class="st" id="st-dienstag"></b></a>
+    <a href="#mittwoch"><span>2️⃣</span><div><b>Mittwoch · + Viertel nach / vor</b><small>15 minutes · écouter, cocher, écrire</small></div><b class="st" id="st-mittwoch"></b></a>
+    <a href="#donnerstag"><span>3️⃣</span><div><b>Donnerstag · Test blanc</b><small>Comme le vrai test : 2 écoutes, sans indice</small></div><b class="st" id="st-donnerstag"></b></a>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <p><a href="#" style="color:inherit">← Retour</a></p>
+  <div class="card" id="intro"></div>
+  <div class="card hidden" id="qcard">
+    <div class="row" style="justify-content:space-between"><span class="part" id="part"></span><span class="muted" id="count"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <h2 id="qtitle" style="margin-top:12px"></h2>
+    <div class="row">
+      <button class="big" id="play">🔊 Écouter</button>
+      <button id="slow">🐢 Plus lentement</button>
+      <span class="muted" id="left"></span>
+    </div>
+    <div id="answer"></div>
+    <div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:12px"><button class="big hidden" id="next">Suivant ➜</button></div>
+  </div>
+  <div class="card hidden" id="end"></div>
+</div>
+</div>
+<script>
+(function(){
+/* ---------- voix ---------- */
+var voice=null;
+function pickVoice(){try{var v=speechSynthesis.getVoices().filter(function(x){return /^de/i.test(x.lang.replace("_","-"))});return v.find(function(x){return x.name.indexOf("Anna")===0})||v.find(function(x){return /premium|enhanced|natural/i.test(x.name)})||v.find(function(x){return /^de-DE/i.test(x.lang.replace("_","-"))})||v[0]||null}catch(e){return null}}
+function loadVoice(){voice=pickVoice()}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+function say(t,rate){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="de-DE";if(voice)u.voice=voice;u.rate=rate||.68;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- l'heure ---------- */
+var NUM=["","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"];
+function nx(h){return h%12+1} function pv(h){return (h+10)%12+1}
+function de(t){var h=t.h,m=t.m;
+  if(m===0) return (h===1?"ein":NUM[h])+" Uhr";
+  if(m===30) return "halb "+NUM[nx(h)];
+  if(m===15) return "Viertel nach "+NUM[h];
+  return "Viertel vor "+NUM[nx(h)];}
+function fr(t){return t.h+" h"+(t.m?" "+t.m:"")}
+function key(t){return t.h+":"+t.m}
+function distract(t){var h=t.h,m=t.m,c;
+  if(m===30) c=[{h:nx(h),m:30},{h:nx(h),m:0},{h:h,m:0},{h:h,m:15}];
+  else if(m===15) c=[{h:pv(h),m:45},{h:h,m:45},{h:h,m:30},{h:nx(h),m:15}];
+  else if(m===45) c=[{h:nx(h),m:15},{h:nx(h),m:45},{h:h,m:15},{h:nx(h),m:30}];
+  else c=[{h:pv(h),m:30},{h:h,m:30},{h:nx(h),m:0},{h:pv(h),m:0}];
+  var seen={},out=[];seen[key(t)]=1;
+  c.forEach(function(x){if(!seen[key(x)]&&out.length<3){seen[key(x)]=1;out.push(x)}});
+  return shuffle(out.concat([t]));}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function randTime(ms){return {h:1+Math.floor(Math.random()*12),m:rnd(ms)}}
+function times(n,ms,must){var out=[],seen={};
+  (must||[]).forEach(function(t){if(out.length<n&&!seen[key(t)]){seen[key(t)]=1;out.push(t)}});
+  var guard=0;while(out.length<n&&guard++<500){var t=randTime(ms);if(!seen[key(t)]){seen[key(t)]=1;out.push(t)}}
+  return shuffle(out);}
+
+/* ---------- phrases (vocabulaire p. 13) ---------- */
+var DAYS=[["Montag","lundi"],["Dienstag","mardi"],["Mittwoch","mercredi"],["Donnerstag","jeudi"],["Freitag","vendredi"],["Samstag","samedi"],["Sonntag","dimanche"]];
+var ACTS=[["schwimme ich","je nage"],["spiele ich Fussball","je joue au foot"],["spiele ich Klavier","je joue du piano"],["reite ich","je fais de l'équitation"],["gehe ich ins Kino","je vais au cinéma"],["treffe ich Freunde","je rencontre des amis"],["sehe ich einen Film","je regarde un film"],["fahre ich Fahrrad","je fais du vélo"],["male ich","je dessine"],["singe ich","je chante"],["gehe ich in die Schule","je vais à l'école"],["telefoniere ich","je téléphone"],["höre ich Musik","j'écoute de la musique"]];
+var Q=[["Wann spielst du Fussball?","Quand joues-tu au foot ?"],["Wann gehst du ins Kino?","Quand vas-tu au cinéma ?"],["Wann triffst du Freunde?","Quand rencontres-tu des amis ?"],["Wann fährst du Fahrrad?","Quand fais-tu du vélo ?"],["Wann siehst du einen Film?","Quand regardes-tu un film ?"]];
+function sentence(t){var k=Math.floor(Math.random()*4),a=rnd(ACTS),d=rnd(DAYS),T=de(t);
+  if(k===0) return {de:"Es ist "+T+".",fr:"Il est "+fr(t)+"."};
+  if(k===1) return {de:"Am "+d[0]+" um "+T+" "+a[0]+".",fr:"Le "+d[1]+" à "+fr(t)+", "+a[1]+"."};
+  if(k===2) return {de:"Um "+T+" "+a[0]+".",fr:"À "+fr(t)+", "+a[1]+"."};
+  var q=rnd(Q);return {de:q[0]+" – Um "+T+".",fr:q[1]+" – À "+fr(t)+"."};}
+function itsTime(t){return {de:"Es ist "+de(t)+".",fr:"Il est "+fr(t)+"."}}
+
+/* ---------- réponses écrites ---------- */
+function parse(s){s=(s||"").toLowerCase().replace(/\s+/g," ").trim();
+  var m=s.match(/^(\d{1,2})\s*(?:h|:|\.|uhr)?\s*(\d{1,2})?\s*(?:h|min)?$/);if(!m)return null;
+  var h=+m[1],mi=m[2]?+m[2]:0;if(h>24||mi>59)return null;if(h===0)h=12;if(h>12)h-=12;return {h:h,m:mi}}
+function same(a,b){return a&&a.h===b.h&&a.m===b.m}
+function hint(t){
+  if(t.m===30) return "« halb "+NUM[nx(t.h)]+" » = la moitié <b>vers</b> "+nx(t.h)+" h, donc <b>"+fr(t)+"</b>.";
+  if(t.m===15) return "« Viertel nach » = un quart d'heure <b>après</b> "+t.h+" h.";
+  if(t.m===45) return "« Viertel vor » = un quart d'heure <b>avant</b> "+nx(t.h)+" h.";
+  return "« "+de(t)+" » = l'heure pile, sans minutes.";}
+
+/* ---------- missions ---------- */
+var M={
+ dienstag:{title:"Dienstag · Uhr et halb",rules:[["um acht Uhr","à 8 h"],["um ein Uhr","à 1 h"],["halb vier","<span class='warn'>3 h 30</span> (la moitié <i>vers</i> 4 h)"],["halb eins","12 h 30"]],
+  build:function(){var ms=[0,30,30];return [].concat(
+    times(7,ms,[{h:3,m:30},{h:1,m:0}]).map(function(t){return {t:t,kind:"qcm",part:"1 · J'écoute l'heure",s:itsTime(t)}}),
+    times(6,ms).map(function(t){return {t:t,kind:"qcm",part:"2 · L'heure dans une phrase",s:sentence(t)}}),
+    times(4,ms).map(function(t){return {t:t,kind:"write",part:"3 · J'écris l'heure en français",s:sentence(t)}}))},practice:true},
+ mittwoch:{title:"Mittwoch · + Viertel nach / vor",rules:[["Viertel nach drei","3 h 15 (un quart <b>après</b> 3 h)"],["Viertel vor vier","3 h 45 (un quart <b>avant</b> 4 h)"],["halb vier","3 h 30"],["um vier Uhr","4 h"]],
+  build:function(){var ms=[0,15,15,30,45,45];return [].concat(
+    times(6,ms,[{h:3,m:15},{h:3,m:45}]).map(function(t){return {t:t,kind:"qcm",part:"1 · J'écoute l'heure",s:itsTime(t)}}),
+    times(7,ms).map(function(t){return {t:t,kind:"qcm",part:"2 · L'heure dans une phrase",s:sentence(t)}}),
+    times(5,ms).map(function(t){return {t:t,kind:"write",part:"3 · J'écris l'heure en français",s:sentence(t)}}))},practice:true},
+ donnerstag:{title:"Donnerstag · Test blanc",rules:[["Comme au vrai test","J'écoute 2 fois maximum, puis je réponds. Pas d'indice, pas de 2e essai."],["Pour écrire","J'écris les chiffres : 3h30, 9h15, 11h…"]],
+  build:function(){var ms=[0,15,30,30,45];return shuffle([].concat(
+    times(7,ms).map(function(t){return {t:t,kind:"qcm",part:"Test · Je coche",s:sentence(t)}}),
+    times(5,ms).map(function(t){return {t:t,kind:"write",part:"Test · J'écris en français",s:sentence(t)}})))},practice:false}
+};
+
+/* ---------- jeu ---------- */
+var cur,items,i,score,tries,plays,miss;
+function $(x){return document.getElementById(x)}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function starsOf(p){return p>=.9?"⭐⭐⭐":p>=.7?"⭐⭐":"⭐"}
+function home(){$("home").classList.remove("hidden");$("game").classList.add("hidden");
+  ["dienstag","mittwoch","donnerstag"].forEach(function(k){var v=store("hoeren-"+k);$("st-"+k).textContent=v||""});}
+function open(k){cur=M[k];cur.key=k;$("home").classList.add("hidden");$("game").classList.remove("hidden");
+  $("qcard").classList.add("hidden");$("end").classList.add("hidden");
+  var r=cur.rules.map(function(x){return "<tr><td><b>"+x[0]+"</b></td><td>"+x[1]+"</td></tr>"}).join("");
+  $("intro").classList.remove("hidden");
+  $("intro").innerHTML="<h2>"+cur.title+"</h2><div class='rule'><table>"+r+"</table></div>"+
+   (cur.practice?"<p class='muted'>Si je me trompe, j'ai un indice et un 2e essai. ⭐ = juste du premier coup.</p>":"<p class='muted'>12 questions. À la fin, je vois ma note et les heures à revoir.</p>")+
+   "<button class='big' id='go'>▶️ Je commence</button>";
+  $("go").onclick=start;window.scrollTo(0,0);}
+function start(){items=cur.build();i=0;score=0;miss=[];$("intro").classList.add("hidden");$("qcard").classList.remove("hidden");show();}
+function show(){var it=items[i];tries=0;plays=0;
+  $("part").textContent=it.part;$("count").textContent=(i+1)+" / "+items.length;$("prog").style.width=(i/items.length*100)+"%";
+  $("qtitle").textContent=it.kind==="qcm"?"Quelle heure entends-tu ?":"Écris l'heure en chiffres (ex. 3h30)";
+  $("fb").className="fb";$("fb").innerHTML="";$("next").classList.add("hidden");
+  var a=$("answer");
+  if(it.kind==="qcm"){a.innerHTML="<div class='choices'></div>";var c=a.firstChild;
+    distract(it.t).forEach(function(t){var b=document.createElement("button");b.textContent=fr(t);b.onclick=function(){check(same(t,it.t),b)};c.appendChild(b)});}
+  else{a.innerHTML="<div class='row' style='margin-top:14px'><input type='text' id='inp' inputmode='text' autocomplete='off' placeholder='3h30'><button class='big' id='ok'>Valider</button></div>";
+    $("ok").onclick=function(){var v=parse($("inp").value);if(!v){fb("ko","J'écris l'heure en chiffres, par exemple <b>3h30</b> ou <b>9h15</b>.");return}check(same(v,it.t))};
+    $("inp").onkeydown=function(e){if(e.key==="Enter")$("ok").click()};}
+  updLeft();listen(.68);}
+function updLeft(){$("left").textContent=cur.practice?"":("Écoutes : "+plays+" / 2");
+  var off=!cur.practice&&plays>=2;$("play").disabled=off;$("slow").disabled=off;$("play").style.opacity=$("slow").style.opacity=off?.5:1;}
+function listen(r){if(!cur.practice&&plays>=2)return;plays++;say(items[i].s.de,r);updLeft();}
+$("play").onclick=function(){listen(.68)};$("slow").onclick=function(){listen(.5)};
+function fb(c,h){$("fb").className="fb show "+c;$("fb").innerHTML=h}
+function lock(){[].forEach.call(document.querySelectorAll(".choices button"),function(b){b.disabled=true});var inp=$("inp");if(inp){inp.disabled=true;$("ok").disabled=true}}
+function check(good,btn){var it=items[i];tries++;
+  var tr="<div class='tr'>🔊 <i>"+it.s.de+"</i><br>= "+it.s.fr+"</div>";
+  if(good){if(tries===1)score++;if(btn)btn.classList.add("ok");lock();
+    fb("ok",(tries===1?"✅ Bravo ! ⭐":"✅ Oui, c'est ça.")+" <b>"+de(it.t)+"</b> = <b>"+fr(it.t)+"</b>"+tr);done();return}
+  if(btn){btn.classList.add("ko");btn.disabled=true}
+  if(cur.practice&&tries===1){fb("ko","❌ Pas tout à fait. 💡 "+hint(it.t)+"<br>J'écoute encore et j'essaie une 2e fois.");return}
+  miss.push(it);lock();
+  [].forEach.call(document.querySelectorAll(".choices button"),function(b){if(b.textContent===fr(it.t))b.classList.add("ok")});
+  fb("ko","La bonne réponse : <b>"+de(it.t)+"</b> = <b>"+fr(it.t)+"</b>"+(cur.practice?"<br>💡 "+hint(it.t):"")+tr);done();}
+function done(){$("next").classList.remove("hidden");$("next").textContent=i<items.length-1?"Suivant ➜":"Voir mon résultat 🏁";$("next").focus()}
+$("next").onclick=function(){i++;if(i<items.length)show();else end()};
+function end(){$("qcard").classList.add("hidden");var p=score/items.length,s=starsOf(p);
+  var prev=store("hoeren-"+cur.key);var label=s+" "+score+"/"+items.length;
+  if(!prev||(+(prev.split(" ")[1]||"0/1").split("/")[0])<=score)store("hoeren-"+cur.key,label);
+  var rev="";if(miss.length){var u={};rev="<p><b>Les heures à revoir :</b></p><ul class='rev'>"+miss.filter(function(x){var k=key(x.t);if(u[k])return false;u[k]=1;return true}).map(function(x){return "<li><b>"+de(x.t)+"</b> = "+fr(x.t)+"</li>"}).join("")+"</ul>"}
+  $("end").classList.remove("hidden");
+  $("end").innerHTML="<div class='stars'>"+s+"</div><h2>"+(p>=.9?"Super, Louis !":p>=.7?"Bien joué, Louis !":"Bon travail, Louis, on continue !")+"</h2><p>Juste du premier coup : <b>"+score+" / "+items.length+"</b></p>"+rev+
+   "<p class='muted'>Dans Notion, je mets le statut sur <b>Fait ✅</b> et je note mes étoiles.</p><div class='row'><button class='big' id='again'>↺ Recommencer</button><button id='back'>← Menu</button></div>";
+  $("again").onclick=function(){open(cur.key);start()};$("back").onclick=function(){location.hash="";home()};
+  $("prog").style.width="100%";}
+function route(){var k=location.hash.replace("#","").toLowerCase();if(M[k])open(k);else home()}
+window.addEventListener("hashchange",route);route();
+})();
+</script>
+</body>
+</html>
