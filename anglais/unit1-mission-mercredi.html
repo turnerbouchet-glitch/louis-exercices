@@ -89,7 +89,7 @@ function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.te
 let voice = null;
 function loadVoice(){ try{ const v = speechSynthesis.getVoices(); voice = pickVoice(); }catch(e){} }
 try{ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }catch(e){}
-function say(t, rate){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; if (voice) u.voice = voice; u.rate = rate || .66; speechSynthesis.speak(u); }catch(e){} }
+function say(t, rate){if(window.__voixLouis&&typeof window.say==="function"&&window.say!==say)return window.say(t,rate); try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; if (voice) u.voice = voice; u.rate = rate || .66; speechSynthesis.speak(u); }catch(e){} }
 
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -325,6 +325,99 @@ function finish(){
 }
 
 drawSteps(); updTotal(); render();
+</script>
+<script id="voix-louis">
+/* Voix lente et claire, réécoute illimitée (Nicolas, 2026-12-03). Langue : en-GB.
+   Remplace say() de la page. Panneau : Réécouter, Plus lent, vitesse. window.voixPanel(false) le cache (ex. test). */
+(function(){
+  if (window.__voixLouis) return; window.__voixLouis = true;
+  var LANG = "en-GB", BASE = 0.66, KEY = "louis-voix-vitesse";
+  var RATES = { "tres": 0.45, "lent": 0.58, "normal": 0.72 };
+  var mode = "lent";
+  try { var m = localStorage.getItem(KEY); if (RATES[m]) mode = m; } catch(e) {}
+  var voice = null, last = null, lastRel = 1, ok = false;
+  try { ok = "speechSynthesis" in window; } catch(e) {}
+  var NOVELTY = /Eddy|Flo|Grandma|Grandpa|Grand-|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy/i;
+  var FAV = LANG === "de-DE" ? /^Anna/i : /^(Daniel|Serena|Kate|Arthur|Martha)/i;
+  function score(x){
+    var n = x.name || "", s = 0;
+    if (x.lang && x.lang.replace("_","-").toLowerCase() === LANG.toLowerCase()) s += 4;
+    if (LANG === "en-GB" && /^en[-_]US/i.test(x.lang)) s += 1;
+    if (/premium/i.test(n)) s += 10;
+    if (/enhanced|améliorée|amelioree|natural|neural/i.test(n)) s += 8;
+    if (FAV.test(n)) s += 5;
+    if (/Google/i.test(n)) s += 2;
+    if (NOVELTY.test(n)) s -= 30;
+    return s;
+  }
+  function pick(){
+    try {
+      var pre = LANG.slice(0, 2);
+      var v = speechSynthesis.getVoices().filter(function(x){ return (x.lang || "").toLowerCase().indexOf(pre) === 0; });
+      v.sort(function(a, b){ return score(b) - score(a); });
+      voice = v[0] || null;
+      var el = document.getElementById("vx-name");
+      if (el) el.textContent = voice ? voice.name : "voix du navigateur";
+    } catch(e) {}
+  }
+  if (ok) { try { pick(); speechSynthesis.addEventListener("voiceschanged", pick); } catch(e) {} }
+  function clean(t){
+    return String(t || "").replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu, "").replace(/\s\/\s/g, ", ").replace(/\s+/g, " ").trim();
+  }
+  function speak(t, rel, slower){
+    if (!ok) return;
+    var txt = clean(t); if (!txt) return;
+    last = t; lastRel = rel || 1;
+    try {
+      speechSynthesis.cancel();
+      var r = Math.max(0.35, Math.min(1, RATES[mode] * lastRel * (slower ? 0.78 : 1)));
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = LANG; if (voice) u.voice = voice;
+      u.rate = r; u.pitch = 1; u.volume = 1;
+      setTimeout(function(){ speechSynthesis.speak(u); }, 80);
+    } catch(e) {}
+    var b = document.getElementById("vx-again"), s = document.getElementById("vx-slow");
+    if (b) b.disabled = false; if (s) s.disabled = false;
+  }
+  /* say(texte) ou say(texte, vitesse) : on garde le rapport de vitesse voulu par la page. */
+  window.say = function(t, rate){ speak(t, rate ? rate / BASE : 1); };
+  window.voixPanel = function(show){ var d = document.getElementById("vx"); if (d) d.style.display = show ? "" : "none"; };
+
+  function panel(){
+    if (!ok || document.getElementById("vx")) return;
+    var css = document.createElement("style");
+    css.textContent =
+      "#vx{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;" +
+      "background:rgba(255,255,255,.96);border:2px solid #f2b705;border-radius:16px;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.15);" +
+      "font:600 15px ui-rounded,'SF Pro Rounded','Trebuchet MS',system-ui,sans-serif;color:#22242c;max-width:calc(100vw - 24px)}" +
+      "#vx button{all:unset;cursor:pointer;border-radius:999px;padding:8px 14px;font-weight:800;background:#e3eefa;color:#22242c}" +
+      "#vx button.main{background:#f2b705;color:#2b2000;font-size:17px}" +
+      "#vx button[disabled]{opacity:.45;cursor:default}" +
+      "#vx .sp{display:flex;gap:4px}#vx .sp button{padding:6px 10px;font-size:13px}#vx .sp button.on{background:#2c6fb7;color:#fff}" +
+      "#vx small{flex-basis:100%;text-align:right;color:#6a6c76;font-weight:600;font-size:11px}" +
+      "@media (prefers-color-scheme:dark){#vx{background:rgba(37,39,46,.97);color:#f0eee6}#vx button{background:#1f2f44;color:#f0eee6}#vx button.main{background:#f2b705;color:#2b2000}#vx small{color:#a3a5ae}}" +
+      "body{padding-bottom:110px !important}";
+    document.head.appendChild(css);
+    var d = document.createElement("div"); d.id = "vx";
+    d.innerHTML =
+      '<button class="main" id="vx-again" disabled title="Réécouter">🔊 Réécouter</button>' +
+      '<button id="vx-slow" disabled title="Réécouter plus lentement">🐢 Plus lent</button>' +
+      '<span class="sp" role="group" aria-label="Vitesse de la voix">' +
+      '<button data-r="tres">🐌 Très lent</button><button data-r="lent">🐢 Lent</button><button data-r="normal">🙂 Normal</button></span>' +
+      '<small>Voix : <span id="vx-name">…</span></small>';
+    document.body.appendChild(d);
+    function mark(){ [].forEach.call(d.querySelectorAll(".sp button"), function(b){ b.classList.toggle("on", b.dataset.r === mode); }); }
+    mark(); pick();
+    d.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "vx-again" && last) speak(last, lastRel);
+      else if (b.id === "vx-slow" && last) speak(last, lastRel, true);
+      else if (b.dataset.r) { mode = b.dataset.r; try { localStorage.setItem(KEY, mode); } catch(e) {} mark(); if (last) speak(last, lastRel); }
+    });
+    if (window.__voixHidden) d.style.display = "none";
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", panel); else panel();
+})();
 </script>
 </body>
 </html>

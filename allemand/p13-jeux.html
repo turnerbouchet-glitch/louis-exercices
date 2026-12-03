@@ -103,7 +103,7 @@ let voice = null;
 function loadVoice(){ try{ const v = speechSynthesis.getVoices(); voice = pickVoice(); }catch(e){} }
 try{ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }catch(e){}
 const canSpeak = () => { try{ return "speechSynthesis" in window; }catch(e){ return false; } };
-function say(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; if (voice) u.voice = voice; u.rate = .68; speechSynthesis.speak(u); }catch(e){} }
+function say(t,rate){if(window.__voixLouis&&typeof window.say==="function"&&window.say!==say)return window.say(t,rate); try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; if (voice) u.voice = voice; u.rate = .68; speechSynthesis.speak(u); }catch(e){} }
 
 const KEY = "louis-allemand-jeux-p13";
 let best = {};
@@ -317,43 +317,42 @@ function gPendu(L){
 home();
 </script>
 <script id="voix-louis">
-/* Voix allemande lente et claire, réécoute illimitée (ajout Nicolas, 2026-12-03).
-   Remplace la fonction say() de la page. Panneau en bas : Réécouter, Plus lent, vitesse. */
+/* Voix lente et claire, réécoute illimitée (Nicolas, 2026-12-03). Langue : de-DE.
+   Remplace say() de la page. Panneau : Réécouter, Plus lent, vitesse. window.voixPanel(false) le cache (ex. test). */
 (function(){
   if (window.__voixLouis) return; window.__voixLouis = true;
-  var KEY = "louis-voix-vitesse";
+  var LANG = "de-DE", BASE = 0.68, KEY = "louis-voix-vitesse";
   var RATES = { "tres": 0.45, "lent": 0.58, "normal": 0.72 };
   var mode = "lent";
   try { var m = localStorage.getItem(KEY); if (RATES[m]) mode = m; } catch(e) {}
-  var voice = null, last = null, lastRel = 1;
-  var ok = false; try { ok = "speechSynthesis" in window; } catch(e) {}
-
+  var voice = null, last = null, lastRel = 1, ok = false;
+  try { ok = "speechSynthesis" in window; } catch(e) {}
+  var NOVELTY = /Eddy|Flo|Grandma|Grandpa|Grand-|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy/i;
+  var FAV = LANG === "de-DE" ? /^Anna/i : /^(Daniel|Serena|Kate|Arthur|Martha)/i;
   function score(x){
     var n = x.name || "", s = 0;
-    if (/^de[-_]DE/i.test(x.lang)) s += 4;
+    if (x.lang && x.lang.replace("_","-").toLowerCase() === LANG.toLowerCase()) s += 4;
+    if (LANG === "en-GB" && /^en[-_]US/i.test(x.lang)) s += 1;
     if (/premium/i.test(n)) s += 10;
     if (/enhanced|améliorée|amelioree|natural|neural/i.test(n)) s += 8;
-    if (/^Anna/i.test(n)) s += 5;
-    if (/Petra|Helena|Markus|Yannick|Google/i.test(n)) s += 3;
-    if (/Eddy|Flo|Grandma|Grandpa|Grand-|Reed|Rocko|Sandy|Shelley/i.test(n)) s -= 20;
+    if (FAV.test(n)) s += 5;
+    if (/Google/i.test(n)) s += 2;
+    if (NOVELTY.test(n)) s -= 30;
     return s;
   }
   function pick(){
     try {
-      var v = speechSynthesis.getVoices().filter(function(x){ return /^de/i.test(x.lang); });
+      var pre = LANG.slice(0, 2);
+      var v = speechSynthesis.getVoices().filter(function(x){ return (x.lang || "").toLowerCase().indexOf(pre) === 0; });
       v.sort(function(a, b){ return score(b) - score(a); });
       voice = v[0] || null;
       var el = document.getElementById("vx-name");
-      if (el) el.textContent = voice ? voice.name : "voix allemande du navigateur";
+      if (el) el.textContent = voice ? voice.name : "voix du navigateur";
     } catch(e) {}
   }
   if (ok) { try { pick(); speechSynthesis.addEventListener("voiceschanged", pick); } catch(e) {} }
-
   function clean(t){
-    return String(t || "")
-      .replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu, "")
-      .replace(/\s\/\s/g, ", ")
-      .replace(/\s+/g, " ").trim();
+    return String(t || "").replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu, "").replace(/\s\/\s/g, ", ").replace(/\s+/g, " ").trim();
   }
   function speak(t, rel, slower){
     if (!ok) return;
@@ -361,18 +360,18 @@ home();
     last = t; lastRel = rel || 1;
     try {
       speechSynthesis.cancel();
-      var r = RATES[mode] * lastRel * (slower ? 0.78 : 1);
-      r = Math.max(0.35, Math.min(1, r));
+      var r = Math.max(0.35, Math.min(1, RATES[mode] * lastRel * (slower ? 0.78 : 1)));
       var u = new SpeechSynthesisUtterance(txt);
-      u.lang = "de-DE"; if (voice) u.voice = voice;
+      u.lang = LANG; if (voice) u.voice = voice;
       u.rate = r; u.pitch = 1; u.volume = 1;
       setTimeout(function(){ speechSynthesis.speak(u); }, 80);
     } catch(e) {}
     var b = document.getElementById("vx-again"), s = document.getElementById("vx-slow");
     if (b) b.disabled = false; if (s) s.disabled = false;
   }
-  /* La page appelle say(texte) ou say(texte, vitesse) : on garde son rapport de vitesse. */
-  window.say = function(t, rate){ speak(t, rate ? rate / 0.68 : 1); };
+  /* say(texte) ou say(texte, vitesse) : on garde le rapport de vitesse voulu par la page. */
+  window.say = function(t, rate){ speak(t, rate ? rate / BASE : 1); };
+  window.voixPanel = function(show){ var d = document.getElementById("vx"); if (d) d.style.display = show ? "" : "none"; };
 
   function panel(){
     if (!ok || document.getElementById("vx")) return;
@@ -391,7 +390,7 @@ home();
     document.head.appendChild(css);
     var d = document.createElement("div"); d.id = "vx";
     d.innerHTML =
-      '<button class="main" id="vx-again" disabled title="Réécouter le dernier mot">🔊 Réécouter</button>' +
+      '<button class="main" id="vx-again" disabled title="Réécouter">🔊 Réécouter</button>' +
       '<button id="vx-slow" disabled title="Réécouter plus lentement">🐢 Plus lent</button>' +
       '<span class="sp" role="group" aria-label="Vitesse de la voix">' +
       '<button data-r="tres">🐌 Très lent</button><button data-r="lent">🐢 Lent</button><button data-r="normal">🙂 Normal</button></span>' +
@@ -405,6 +404,7 @@ home();
       else if (b.id === "vx-slow" && last) speak(last, lastRel, true);
       else if (b.dataset.r) { mode = b.dataset.r; try { localStorage.setItem(KEY, mode); } catch(e) {} mark(); if (last) speak(last, lastRel); }
     });
+    if (window.__voixHidden) d.style.display = "none";
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", panel); else panel();
 })();
