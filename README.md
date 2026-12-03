@@ -18,3 +18,12 @@ https://turnerbouchet-glitch.github.io/louis-exercices/
 
 Les corrigés ne vont **pas** dans ce dépôt : il est public. Pas de nom de famille, d'adresse ni de photo de Louis.
 Les étoiles sont gardées dans le navigateur de l'ordinateur où Louis joue.
+
+## Pages avec voix (allemand, anglais)
+
+Louis trouvait la voix trop rapide. Toute page qui lit des mots à voix haute reprend le bloc
+`<script id="voix-louis">…</script>` d'une page existante (allemand : `allemand/p13-missions.html`,
+anglais : `anglais/unit1-mardi.html`), collé juste avant `</body>`. Il remplace `say(texte, vitesse)` :
+voix lente par défaut, meilleure voix installée (Anna en allemand, Daniel en anglais), et un panneau
+« 🔊 Réécouter / 🐢 Plus lent / vitesse » pour réécouter sans limite.
+Pour un test avec un nombre d'écoutes limité, cacher le panneau avec `voixPanel(false)` (voir `allemand/hoeren-uhrzeit.html`).
