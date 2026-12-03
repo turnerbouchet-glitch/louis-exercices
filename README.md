@@ -27,3 +27,13 @@ anglais : `anglais/unit1-mardi.html`), collé juste avant `</body>`. Il remplace
 voix lente par défaut, meilleure voix installée (Anna en allemand, Daniel en anglais), et un panneau
 « 🔊 Réécouter / 🐢 Plus lent / vitesse » pour réécouter sans limite.
 Pour un test avec un nombre d'écoutes limité, cacher le panneau avec `voixPanel(false)` (voir `allemand/hoeren-uhrzeit.html`).
+
+## Règle des 75 % (toutes les matières)
+
+Décision de Nicolas (03.12.2026) : tant que Louis n'a pas **75 % de bonnes réponses**, l'exercice revient.
+Toute page d'exercices reprend le bloc `<script id="regle-75">…</script>` d'une page existante
+(ex. `geographie/suisse-qcm-1.html`), collé juste avant `</body>`, et appelle à la fin de chaque exercice ou mission :
+`R75.fin({cle, nom, bons, total, recommencer})` (ou `pct` à la place de `bons`/`total`).
+Le bloc affiche le pourcentage, propose « On recommence » sous 75 % (avec `rateesDabord: true` si la page remet
+les questions ratées en premier, voir `R75.rateesDabord(tableau, indices)`), garde la liste des essais dans le navigateur
+et affiche un badge en haut à droite (« À refaire » / « Réussi »).
