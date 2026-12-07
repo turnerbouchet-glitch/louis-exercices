@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversions 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mètre de couturière : règle graduée jaune, colonnes du tableau de conversion */
+:root{
+  --bg:#f4f5f8; --card:#fff; --fg:#1d2433; --muted:#5b6478; --line:#d9dde6; --soft:#eef1f6;
+  --ruler:#f2c230; --ruler-ink:#3b2f00; --accent:#2f6fd0; --dst:#2f8f57; --dst-bg:#e1f3e7; --src-bg:#e3ecfb;
+  --ok:#2f8f57; --ok-bg:#e1f3e7; --bad:#b8323f; --bad-bg:#fbe4e6;
+  --display:"Baloo 2","Comic Sans MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151922; --card:#1f2430; --fg:#eceff6; --muted:#a4acbf; --line:#343b4b; --soft:#2a3140;
+  --ruler:#d9a91a; --ruler-ink:#1d1600; --accent:#7aa7ff; --dst:#7fd49c; --dst-bg:#1d3a28; --src-bg:#1f2c48;
+  --ok:#7fd49c; --ok-bg:#1d3a28; --bad:#ff8a95; --bad-bg:#43242a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151922; --card:#1f2430; --fg:#eceff6; --muted:#a4acbf; --line:#343b4b; --soft:#2a3140;
+  --ruler:#d9a91a; --ruler-ink:#1d1600; --accent:#7aa7ff; --dst:#7fd49c; --dst-bg:#1d3a28; --src-bg:#1f2c48;
+  --ok:#7fd49c; --ok-bg:#1d3a28; --bad:#ff8a95; --bad-bg:#43242a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:19px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:18px}
+.ruler{height:22px;border-radius:6px;background:var(--ruler);
+  background-image:repeating-linear-gradient(90deg,var(--ruler-ink) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--ruler-ink) 0 2px,transparent 2px 80px);
+  background-size:100% 8px,100% 14px;background-repeat:no-repeat;background-position:0 0,0 0;opacity:.95}
+h1{font-family:var(--display);font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.05;margin:0}
+.sub{margin:0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.goal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--display);font-size:1.1rem}
+.pill{background:var(--soft);border-radius:99px;padding:4px 12px}
+details.memo summary{cursor:pointer;font-family:var(--display);font-size:1.2rem}
+.memo ul{margin:8px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.tscroll{overflow-x:auto;max-width:100%}
+table.conv{border-collapse:collapse;font-family:var(--display);font-size:1.25rem;margin:4px 0}
+table.conv th,table.conv td{border:2px solid var(--line);min-width:46px;height:42px;text-align:center;padding:0 4px;position:relative}
+table.conv th{font-size:1rem;background:var(--soft)}
+table.conv th.main{color:var(--accent)}
+table.conv td.src{background:var(--src-bg)}
+table.conv td.dst{background:var(--dst-bg);color:var(--dst)}
+table.conv td.fade{color:var(--muted);opacity:.55}
+table.conv td .comma{position:absolute;right:-6px;bottom:2px;color:var(--dst);font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .l-src::before{background:var(--src-bg);border:1px solid var(--accent)}
+.legend .l-dst::before{background:var(--dst-bg);border:1px solid var(--dst)}
+.progress{display:flex;gap:4px}
+.progress i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.progress i.ok{background:var(--ok)}.progress i.bad{background:var(--bad)}.progress i.now{background:var(--accent)}
+.num{color:var(--accent);font-family:var(--display);font-size:1.05rem}
+.tag{font-size:.85rem;color:var(--muted)}
+.q{font-family:var(--display);font-size:1.6rem;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
+.box{width:150px;height:52px;font:inherit;font-size:1.5rem;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+.box:focus{outline:3px solid var(--ruler);outline-offset:1px;border-color:var(--accent)}
+.box.ok{border-color:var(--ok);background:var(--ok-bg)}.box.bad{border-color:var(--bad);background:var(--bad-bg)}
+button{font:inherit;font-family:var(--display);font-size:1.1rem;border:0;border-radius:12px;padding:9px 20px;cursor:pointer;background:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--ruler);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choices button{background:var(--bg);color:var(--fg);border:2px solid var(--line);font-size:1.3rem}
+.choices button.ok{background:var(--ok-bg);border-color:var(--ok);opacity:1}
+.choices button.bad{background:var(--bad-bg);border-color:var(--bad);opacity:1}
+.fb{margin:0;padding:12px 14px;border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-family:var(--display);font-size:3rem;line-height:1;margin:0}
+.errs{margin:0;padding-left:1.2em}
+.hint{font-size:.9rem;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ruler" aria-hidden="true"></div>
+<header>
+  <h1>📏 Conversions 2 · unités mélangées</h1>
+  <p class="sub">Révision du test de maths (fiche G-F 13) · mardi 8 décembre · 20 questions, environ 15 minutes. Attention, les unités sont mélangées !</p>
+</header>
+
+<div class="card">
+  <div class="goal"><span class="pill">20 questions</span><span class="pill">🎯 Objectif : 90 % (18 sur 20)</span><span class="pill">Sous 90 %, on recommence avec de nouveaux nombres</span></div>
+  <details class="memo" id="memo">
+    <summary>📌 Mon tableau de conversion (clique pour l'ouvrir)</summary>
+    <div class="tscroll"><table class="conv" aria-label="tableau de conversion des longueurs"><tr><th class="main">km</th><th>hm</th><th>dam</th><th class="main">m</th><th>dm</th><th class="main">cm</th><th class="main">mm</th></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td>1</td><td>0</td><td>0</td><td>0</td></tr></table></div>
+    <ul>
+      <li>1 colonne = <b>× 10</b>. Chaque colonne a <b>un seul chiffre</b>.</li>
+      <li><b>1 cm = 10 mm</b> (1 colonne) · <b>1 m = 100 cm</b> (2 colonnes) · <b>1 m = 1000 mm</b> (3 colonnes) · <b>1 km = 1000 m</b> (3 colonnes).</li>
+      <li>Vers une <b>plus petite</b> unité (km → m, m → cm), le nombre devient <b>plus grand</b> : × 10, × 100 ou × 1000.</li>
+      <li>Vers une <b>plus grande</b> unité (cm → m, m → km), le nombre devient <b>plus petit</b> : ÷ 10, ÷ 100 ou ÷ 1000.</li>
+      <li>Méthode : j'écris le nombre dans le tableau (le chiffre des unités dans la colonne de l'unité de départ), je complète avec des 0, puis je mets la virgule <b>juste après la colonne de l'unité d'arrivée</b>.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="progress" id="prog" aria-hidden="true"></div>
+<div class="card" id="card" aria-live="polite"></div>
+</div>
+
+<script>
+const SERIE=2;
+const KEY="conversions-2";
+const NOM="Conversions 2 (mardi)";
+const COLS=["km","hm","dam","m","dm","cm","mm"];
+const F={km:1000000,hm:100000,dam:10000,m:1000,dm:100,cm:10,mm:1};
+const DEC={km:6,hm:5,dam:4,m:3,dm:2,cm:1,mm:0};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+
+/* Une longueur est gardée en millimètres entiers (L) : pas d'erreur d'arrondi. */
+function fmt(L,u){const f=F[u],ip=Math.floor(L/f);let fr=String(L%f).padStart(DEC[u],"0").replace(/0+$/,"");
+  const is=String(ip).replace(/\B(?=(\d{3})+(?!\d))/g," ");return fr?is+","+fr:is;}
+function canon(s){s=String(s).replace(/[\s  ']/g,"").replace(",",".");if(!/^\d*\.?\d*$/.test(s)||s===""||s===".")return null;
+  let [i,f=""]=s.split(".");i=i.replace(/^0+/,"")||"0";f=f.replace(/0+$/,"");return f?i+"."+f:i;}
+function plain(L,u){return fmt(L,u).replace(/ /g,"");}
+
+/* Générateurs de longueurs (L en mm) pour chaque conversion, comme sur la fiche G-F 13. */
+const GEN={
+  "m>cm":[()=>R(2,150)*1000,()=>R(11,99)*100,()=>R(101,499)*10,()=>R(5,99)*10,()=>R(10,30)*100],
+  "cm>m":[()=>R(2,40)*1000*100/100*1,()=>R(11,99)*10,()=>R(101,999)*10,()=>R(101,599)],
+  "cm>mm":[()=>R(11,99)*1,()=>R(101,999),()=>R(2,95)*10,()=>R(1,9)],
+  "mm>cm":[()=>R(1,9),()=>R(11,99),()=>R(101,999),()=>R(2,60)*10],
+  "km>m":[()=>R(2,90)*1000000,()=>R(11,99)*100000,()=>R(101,999)*10000,()=>R(1001,9999)*1000,()=>R(101,999)*1000],
+  "m>km":[()=>R(1001,9999)*1000,()=>R(11,99)*100000,()=>R(101,999)*1000,()=>R(1,9)*10000,()=>R(2,40)*1000000],
+  "m>mm":[()=>R(2,9)*1000,()=>R(11,99)*100,()=>R(101,999)*10,()=>R(1001,4999)],
+  "mm>m":[()=>R(1001,9999),()=>R(101,999),()=>R(11,99)*10,()=>R(2,30)*1000]
+};
+function conv(pair){const [s,d]=pair.split(">");let L;
+  do{L=pick(GEN[pair])();}while(L<=0);
+  return {kind:"conv",pair,s,d,L,tpl:pair};}
+function fact(s,d){return {kind:"conv",pair:s+">"+d,s,d,L:F[s],tpl:"fact:"+s+">"+d,fact:true};}
+
+/* Question « la plus longue » (série 2). */
+function longest(){const grand=Math.random()<.5;let Ls=new Set();
+  while(Ls.size<3){Ls.add(grand?R(3,30)*100000:R(15,200)*10);}
+  const units=grand?["km","m","cm"]:["m","cm","mm"];const opts=mix([...Ls]).map((L,k)=>({L,u:units[k%3]}));
+  const ref=grand?"m":"cm";
+  return {kind:"max",opts:mix(opts),ref,tpl:"max:"+(grand?"g":"p")};}
+
+function plan(){
+  if(SERIE===1){
+    const facts=mix([fact("m","cm"),fact("km","m"),fact("cm","mm"),fact("m","mm")]);
+    const b=[...mix(["m>cm","m>cm","cm>m","cm>m"]),...mix(["cm>mm","cm>mm","mm>cm","mm>cm"]),...mix(["km>m","km>m","m>km","m>km"]),
+             ...mix(["m>cm","cm>m","km>m","m>km"])];
+    return [...facts,...b.map(conv)];
+  }
+  const pairs=mix(["m>cm","cm>m","cm>mm","mm>cm","km>m","m>km","m>mm","mm>m","m>cm","cm>m","km>m","m>km","mm>cm","cm>m","m>km","km>m"]);
+  const qs=pairs.map(conv);
+  [3,8,13,18].forEach(k=>qs.splice(k,0,longest()));
+  return qs;
+}
+function remake(q){if(q.kind==="max")return longest();if(q.fact)return fact(q.s,q.d);return conv(q.pair);}
+
+/* Tableau de conversion de la correction : chiffres de L, colonne de départ en bleu, d'arrivée en vert, virgule après l'arrivée. */
+function table(L,s,d){
+  const digits=String(L);const mmCol=6;const cells={};
+  for(let k=0;k<digits.length;k++){cells[mmCol-(digits.length-1-k)]=digits[k];}
+  const iS=COLS.indexOf(s),iD=COLS.indexOf(d);
+  let first=Math.min(iS,iD),last=Math.max(iS,iD);
+  for(const c in cells){if(+c<first)first=+c;}
+  let lastDigit=-1;for(const c in cells){if(cells[c]!=="0"&&+c>lastDigit)lastDigit=+c;}
+  last=Math.max(last,lastDigit,iS);
+  first=Math.max(0,first);
+  let h="<div class='tscroll'><table class='conv'><tr>"+COLS.map((u,i)=>`<th class="${["km","m","cm","mm"].includes(u)?"main":""}">${u}</th>`).join("")+"</tr><tr>";
+  for(let i=0;i<7;i++){let v="";if(i>=first&&i<=last){v=cells[i]!==undefined?cells[i]:"0";}
+    if(i<first||i>last)v="";
+    let cls=[];if(i===iS)cls.push("src");if(i===iD)cls.push("dst");if(i>iD&&i<=last&&v!==""){const rest=COLS.slice(i).every((_,j)=>!cells[i+j]||cells[i+j]==="0");if(rest)cls.push("fade");}
+    h+=`<td class="${cls.join(" ")}">${v}${i===iD&&last>iD?'<span class="comma">,</span>':""}</td>`;}
+  h+="</tr></table></div><div class='legend'><span class='l-src'>unité de départ ("+s+")</span><span class='l-dst'>unité d'arrivée ("+d+") : la virgule se met juste après</span></div>";
+  return h;
+}
+function rule(s,d){const n=COLS.indexOf(d)-COLS.indexOf(s),f=10**Math.abs(n),fx=String(f);
+  return n>0?`${s} → ${d} : ${n} colonne${n>1?"s":""} vers la droite, donc <b>× ${fx}</b> (le nombre devient plus grand).`
+            :`${s} → ${d} : ${-n} colonne${n<-1?"s":""} vers la gauche, donc <b>÷ ${fx}</b> (le nombre devient plus petit).`;}
+
+/* ---------- Déroulement ---------- */
+let Q=[],i=0,res=[],essai=0;
+const card=document.getElementById("card"),prog=document.getElementById("prog");
+function bar(){prog.innerHTML=Q.map((_,k)=>`<i class="${res[k]===true?"ok":res[k]===false?"bad":k===i?"now":""}"></i>`).join("");}
+function start(list){Q=list;i=0;res=[];essai++;show();}
+function show(){bar();const q=Q[i];
+  const head=`<span class="num">Question ${i+1} sur ${Q.length}${essai>1?` · essai n° ${essai}`:""}</span>`;
+  if(q.kind==="conv"){
+    const src=q.fact?"1 "+q.s:fmt(q.L,q.s)+" "+q.s;
+    card.innerHTML=head+`<p class="q"><span>${src} =</span><input class="box" id="ans" inputmode="decimal" autocomplete="off" aria-label="réponse en ${q.d}"><span>${q.d}</span></p>
+      <p class="hint">Écris le nombre, avec une virgule si besoin (ex. 0,45).</p>
+      <div class="row"><button id="ok">Vérifier</button></div>`;
+    const box=document.getElementById("ans"),btn=document.getElementById("ok");box.focus();
+    box.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click();});
+    btn.onclick=()=>{const v=canon(box.value);if(v===null){box.focus();box.classList.add("bad");return;}
+      const want=canon(plain(q.L,q.d)),good=v===want;res[i]=good;q.given=box.value.trim();
+      box.disabled=true;btn.remove();box.classList.remove("bad");box.classList.add(good?"ok":"bad");
+      const fb=document.createElement("div");fb.className="fb "+(good?"ok":"bad");
+      fb.innerHTML=good?`<b>✅ Bravo !</b><span>${src} = ${fmt(q.L,q.d)} ${q.d}</span>`
+        :`<b>Pas tout à fait. La bonne réponse : ${src} = ${fmt(q.L,q.d)} ${q.d}</b><span>${rule(q.s,q.d)}</span>${table(q.L,q.s,q.d)}`;
+      card.appendChild(fb);next();};
+  }else{
+    card.innerHTML=head+`<p class="q">Quelle est la longueur la plus grande ?</p><div class="choices">${q.opts.map((o,k)=>`<button data-k="${k}">${fmt(o.L,o.u)} ${o.u}</button>`).join("")}</div>`;
+    const best=q.opts.reduce((m,o,k)=>o.L>q.opts[m].L?k:m,0);
+    card.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,good=k===best;res[i]=good;
+      card.querySelectorAll(".choices button").forEach(x=>x.disabled=true);card.querySelectorAll(".choices button")[best].classList.add("ok");if(!good)b.classList.add("bad");
+      const fb=document.createElement("div");fb.className="fb "+(good?"ok":"bad");
+      fb.innerHTML=`<b>${good?"✅ Bravo !":"Pas tout à fait."}</b><span>Dans la même unité : ${q.opts.map(o=>`${fmt(o.L,o.u)} ${o.u} = <b>${fmt(o.L,q.ref)} ${q.ref}</b>`).join(" · ")}</span>`;
+      card.appendChild(fb);next();});
+  }
+}
+function next(){bar();const r=document.createElement("div");r.className="row";
+  r.innerHTML=`<button id="nx">${i<Q.length-1?"Question suivante ➜":"Voir mon score"}</button>`;card.appendChild(r);
+  const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{i++;i<Q.length?show():end();};}
+function end(){bar();const bons=res.filter(Boolean).length,pct=Math.round(bons/Q.length*100),ok=pct>=90;
+  const ratees=Q.map((q,k)=>res[k]?null:q).filter(Boolean);
+  card.innerHTML=`<p class="big">${bons} / ${Q.length} · ${pct} %</p>
+   <p>${ok?"🏆 Objectif atteint ! Tu peux mettre l'exercice sur « Fait ✅ » dans Notion et écrire tes essais dans « Mon petit mot ».":"Il faut au moins 18 bonnes réponses sur 20 : on recommence avec de nouveaux nombres. Les conversions ratées reviennent en premier."}</p>
+   ${ratees.length?`<p><b>À revoir :</b></p><ul class="errs">${ratees.map(q=>q.kind==="conv"?`<li>${q.fact?"1 "+q.s:fmt(q.L,q.s)+" "+q.s} = <b>${fmt(q.L,q.d)} ${q.d}</b>${q.given?` (tu as écrit ${q.given})`:""}</li>`:`<li>La plus grande : <b>${(()=>{const o=q.opts.reduce((m,o)=>o.L>m.L?o:m);return fmt(o.L,o.u)+" "+o.u})()}</b></li>`).join("")}</ul>`:""}
+   <div class="row"><button id="again">${ok?"Refaire pour s'entraîner":"🔁 On recommence"}</button></div>`;
+  const again=()=>{const first=ratees.map(remake);const rest=plan();
+    /* Les conversions ratées d'abord, puis la série habituelle, toujours 20 questions. */
+    const keep=rest.filter(q=>{const k=first.findIndex(f=>f.tpl===q.tpl&&!f.used);if(k>=0){first[k].used=true;return false;}return true;});
+    start([...ratees.map(remake),...keep].slice(0,20));};
+  document.getElementById("again").onclick=again;
+  if(window.R75)R75.fin({cle:KEY,nom:NOM,bons,total:Q.length,rateesDabord:true,recommencer:again});
+}
+start(plan());
+</script>
+<script id="regle-75">
+/* Règle des 75 % (Nicolas, 03.12.2026) : tant que Louis n'a pas le seuil de bonnes réponses,
+   l'exercice revient. Ce bloc affiche le pourcentage à la fin, propose de recommencer
+   (questions ratées d'abord) et garde la liste des essais dans le navigateur.
+   Utilisation dans la page : R75.fin({cle, nom, bons, total, recommencer}).
+   Seuil réglable : window.R75_SEUIL avant ce bloc (Caroline, 07.12.2026 : 90 % pour les conversions). */
+window.R75_SEUIL=90;
+(function(){
+  var SEUIL=window.R75_SEUIL||75;
+  var css=document.createElement("style");
+  css.textContent=
+  ".r75-fond{position:fixed;inset:0;background:rgba(20,30,50,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}"+
+  ".r75-boite{background:#fff;color:#1d2433;border-radius:20px;max-width:440px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}"+
+  ".r75-nom{font-size:15px;color:#5b6475;margin:0 0 6px}"+
+  ".r75-pct{font-size:56px;font-weight:800;line-height:1;margin:4px 0}"+
+  ".r75-pct.ok{color:#1f9d55}.r75-pct.ko{color:#d9480f}"+
+  ".r75-detail{font-size:15px;color:#5b6475;margin:0 0 14px}"+
+  ".r75-barre{position:relative;height:16px;background:#eef1f6;border-radius:99px;margin:0 0 6px;overflow:visible}"+
+  ".r75-rempli{height:100%;border-radius:99px;transition:width .8s}"+
+  ".r75-ligne{position:absolute;left:"+SEUIL+"%;top:-6px;bottom:-6px;width:3px;background:#1d2433;border-radius:2px}"+
+  ".r75-legende{font-size:12px;color:#5b6475;text-align:right;margin:0 0 14px;padding-right:calc("+(100-SEUIL)+"% - 18px)}"+
+  ".r75-msg{font-size:18px;font-weight:700;margin:0 0 8px}"+
+  ".r75-essais{font-size:14px;color:#5b6475;margin:0 0 16px}"+
+  ".r75-btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:700;cursor:pointer;margin:8px 0 0;font-family:inherit}"+
+  ".r75-btn.go{background:#2563eb;color:#fff}.r75-btn.go.ok{background:#1f9d55}"+
+  ".r75-btn.pause{background:none;color:#5b6475;font-size:14px;font-weight:500;padding:8px}"+
+  ".r75-badge{position:fixed;top:10px;right:10px;max-width:46vw;z-index:9998;border:0;border-radius:99px;padding:7px 12px;font:600 13px system-ui,-apple-system,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}"+
+  ".r75-badge.ok{background:#d3f9d8;color:#1b6e3a}.r75-badge.ko{background:#ffe8cc;color:#9a3d06}"+
+  "@media (prefers-color-scheme:dark){.r75-boite{background:#1f2533;color:#eef1f6}.r75-barre{background:#2d3547}.r75-ligne{background:#eef1f6}.r75-nom,.r75-detail,.r75-legende,.r75-essais,.r75-btn.pause{color:#aab3c5}}";
+  document.head.appendChild(css);
+
+  var page="r75:"+location.pathname.split("/").slice(-2).join("/");
+  function lire(){try{return JSON.parse(localStorage.getItem(page))||{}}catch(e){return {}}}
+  function ecrire(d){try{localStorage.setItem(page,JSON.stringify(d))}catch(e){}}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  var badge=null;
+  function majBadge(){
+    var d=lire(),cles=Object.keys(d);
+    if(!cles.length){if(badge)badge.remove();badge=null;return}
+    var ok=cles.filter(function(c){return d[c].reussi}).length,ko=cles.length-ok;
+    if(!badge){badge=el("button","r75-badge");badge.type="button";badge.onclick=details;document.body.appendChild(badge)}
+    badge.className="r75-badge "+(ko?"ko":"ok");
+    if(cles.length===1){var x=d[cles[0]];badge.textContent=x.reussi?"🎯 Réussi ✅ "+x.meilleur+" %":"🎯 À refaire 🔁 "+x.meilleur+" %"}
+    else badge.textContent=ko?"🎯 "+ko+" à refaire 🔁 · "+ok+" ✅":"🎯 Tout réussi ✅";
+    badge.title="Objectif "+SEUIL+" % : clique pour voir tes essais";
+  }
+  function details(){
+    var d=lire(),f=el("div","r75-fond"),b=el("div","r75-boite");
+    b.appendChild(el("p","r75-msg","🎯 Objectif : "+SEUIL+" % ou plus"));
+    Object.keys(d).forEach(function(c){var x=d[c];
+      b.appendChild(el("p","r75-essais",(x.reussi?"✅ ":"🔁 ")+(x.nom||c)+" : "+x.essais.map(function(e){return e.pct+" %"}).join(" → ")))});
+    var bt=el("button","r75-btn go","OK");bt.type="button";bt.onclick=function(){f.remove()};b.appendChild(bt);
+    f.appendChild(b);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f);bt.focus();
+  }
+
+  function fin(o){
+    var aNb=o.total!=null&&o.bons!=null,total=Math.max(1,+o.total||0),bons=Math.max(0,Math.min(total,+o.bons||0));
+    var pct=o.pct!=null?Math.round(+o.pct):Math.round(bons/total*100),reussi=pct>=SEUIL,cle=o.cle||"page";
+    var d=lire(),x=d[cle]||{nom:o.nom||document.title,essais:[],meilleur:0,reussi:false};
+    x.nom=o.nom||x.nom;x.essais.push({pct:pct,date:new Date().toISOString().slice(0,10)});
+    if(x.essais.length>12)x.essais=x.essais.slice(-12);
+    x.meilleur=Math.max(x.meilleur,pct);x.reussi=x.reussi||reussi;d[cle]=x;ecrire(d);majBadge();
+
+    var f=el("div","r75-fond"),b=el("div","r75-boite");
+    if(o.nom)b.appendChild(el("p","r75-nom",o.nom));
+    b.appendChild(el("p","r75-pct "+(reussi?"ok":"ko"),pct+" %"));
+    if(aNb)b.appendChild(el("p","r75-detail",bons+" bonne"+(bons>1?"s":"")+" réponse"+(bons>1?"s":"")+" sur "+total));
+    else b.appendChild(el("p","r75-detail","de bonnes réponses"));
+    var barre=el("div","r75-barre"),r=el("div","r75-rempli");
+    r.style.width="0";r.style.background=reussi?"#1f9d55":"#f08c00";barre.appendChild(r);barre.appendChild(el("div","r75-ligne"));
+    b.appendChild(barre);b.appendChild(el("p","r75-legende","objectif "+SEUIL+" %"));
+    setTimeout(function(){r.style.width=pct+"%"},50);
+    if(reussi){
+      b.appendChild(el("p","r75-msg",pct===100?"🏆 Parfait ! Objectif réussi !":"✅ Bravo ! Objectif réussi !"));
+      b.appendChild(el("p","r75-essais","Tu peux passer à la suite."));
+    }else{
+      var faut=Math.ceil(total*SEUIL/100),txt=aNb?"Il te faut "+faut+" bonnes réponses sur "+total+" (encore "+(faut-bons)+" de plus).":"Il te faut "+SEUIL+" % ou plus.";
+      b.appendChild(el("p","r75-msg","Pas encore "+SEUIL+" % : on recommence !"));
+      b.appendChild(el("p","r75-essais",txt+(o.rateesDabord?" Les questions ratées reviennent en premier.":" Tu vas y arriver !")));
+    }
+    if(x.essais.length>1)b.appendChild(el("p","r75-essais","Tes essais : "+x.essais.map(function(e){return e.pct+" %"}).join(" → ")));
+    var go=el("button","r75-btn go"+(reussi?" ok":""),reussi?"Continuer ➜":"🔁 On recommence");go.type="button";
+    go.onclick=function(){f.remove();if(reussi){if(o.apres)o.apres()}else if(o.recommencer)o.recommencer()};
+    b.appendChild(go);
+    if(!reussi){var p=el("button","r75-btn pause","Faire une pause (l'exercice reviendra)");p.type="button";
+      p.onclick=function(){f.remove();if(o.apres)o.apres()};b.appendChild(p)}
+    f.appendChild(b);document.body.appendChild(f);go.focus();
+    return pct;
+  }
+
+  function rateesDabord(tab,ratees){
+    var vus={},av=[],ap=[];
+    (ratees||[]).forEach(function(k){if(k>=0&&k<tab.length&&!vus[k]){vus[k]=1;av.push(tab[k])}});
+    tab.forEach(function(q,k){if(!vus[k])ap.push(q)});
+    var tout=av.concat(ap);for(var k=0;k<tout.length;k++)tab[k]=tout[k];
+    return tab;
+  }
+
+  window.R75={fin:fin,rateesDabord:rateesDabord,seuil:SEUIL};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",majBadge);else majBadge();
+})();
+</script>
+</body>
+</html>
